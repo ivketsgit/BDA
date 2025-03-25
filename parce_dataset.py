@@ -2,8 +2,6 @@ import pandas as pd
 import numpy as np
 import os
 
-
-
 def split_csv(input_file, n):
     df = pd.read_csv(input_file)
     
@@ -19,3 +17,6 @@ def split_csv(input_file, n):
         split_df.to_csv(os.path.join(store_dir, f'split_part_{i+1}.csv'), index=False)
     
     print(f"Dataset split into {n} parts successfully!")
+
+
+split_csv("healthcare_dataset.csv", 5)
