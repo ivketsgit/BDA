@@ -1,0 +1,4 @@
+data_for_nodes/*.csv
+__pycache__/
+venv
+.venv
