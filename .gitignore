@@ -1,0 +1,3 @@
+data_for_nodes/*.csv
+
+__pycache__/
