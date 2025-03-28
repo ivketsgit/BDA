@@ -1,7 +1,5 @@
 data_for_nodes/*.csv
 __pycache__/
-<<<<<<< HEAD
 venv
-=======
->>>>>>> e7eb089c0fa94dbdfb948668babb01b947bf333b
 .venv
+analysis.py

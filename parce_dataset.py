@@ -17,6 +17,7 @@ def split_csv(input_file, n, output_dir):
     print(f"Dataset split into {n} parts successfully!")
 
 def get_split_files(input_file, n, output_dir="data_for_nodes"):
+    os.makedirs(output_dir, exist_ok=True)
     # Check if all split files exist
     file_names = [os.path.join(output_dir, f'split_part_{i+1}.csv') for i in range(n)]
     

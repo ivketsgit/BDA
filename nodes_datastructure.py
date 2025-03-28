@@ -1,10 +1,15 @@
 import random
+import numpy as np
+import pandas as pd
+from ml_model import train_autoencoder
+
 class Node:
     def __init__(self, id, datafile, gossip_probability=None):
         self.id = id
         self.neighbors = []
-        self.data = datafile
+        self.data = pd.read_csv(datafile)
         self.gossip_probability = gossip_probability # float 0 <= <= 1.0
+        self.gathered_parameters = {}
     
     def __repr__(self):
         neighbor_ids = [neighbor.id for neighbor in self.neighbors]
@@ -12,7 +17,7 @@ class Node:
     
     def send_parameters(self, data):
         for neighbor in self.neighbors:
-            neighbor.receive_data(data)
+            neighbor.receive_data(data, self.id)
 
     def send_parameters_gossip(self, data):
         if self.gossip_probability == None:
@@ -23,12 +28,33 @@ class Node:
         for neighbor in self.neighbors:
             random_number = random.random()
             if random_number <= self.gossip_probability:
-                neighbor.receive_data(data)
+                neighbor.receive_data(data, self.id)
 
-    def receive_data(self, data):
-        print(f"Node {self.id} received data: {data}")
+    def receive_data(self, data, sender_id):
+        print(f"Node {self.id} received data from {sender_id}")
+        self.gathered_parameters[sender_id] = data
 
     def add_Neighbor(self, neighbor):
         if neighbor != self and neighbor not in self.neighbors:
             self.neighbors.append(neighbor)
             neighbor.add_Neighbor(self)
+            self.gathered_parameters[neighbor.id] = []
+
+    def train_ml(self):
+        parameters = train_autoencoder(self.data)
+        self.gathered_parameters[self.id] = parameters
+        self.send_parameters(parameters)
+
+    def updated_own_parameters(self):
+        sources = list(self.gathered_parameters.keys())
+        num_sources = len(self.neighbors) + 1
+
+        all_weights = [self.gathered_parameters[src][0] for src in sources]  
+        all_biases = [self.gathered_parameters[src][1] for src in sources]  
+
+        num_layers = len(all_weights[0])
+
+        avg_weights = [np.mean([all_weights[i][layer] for i in range(num_sources)], axis=0) for layer in range(num_layers)]
+        avg_biases = [np.mean([all_biases[i][layer] for i in range(num_sources)], axis=0) for layer in range(num_layers)]
+
+        self.gathered_parameters[self.id] = [avg_weights, avg_biases]
