@@ -1,13 +1,14 @@
 import random
 import numpy as np
 import pandas as pd
-from ml_model import train_autoencoder
+from ml_model import train_autoencoder, train_autoencoder_warmup, preprocessor_data
 
 class Node:
     def __init__(self, id, datafile, gossip_probability=None):
         self.id = id
         self.neighbors = []
         self.data = pd.read_csv(datafile)
+        self.preprocessed_data = preprocessor_data(pd.read_csv(datafile))
         self.gossip_probability = gossip_probability # float 0 <= <= 1.0
         self.gathered_parameters = {}
     
@@ -40,8 +41,14 @@ class Node:
             neighbor.add_Neighbor(self)
             self.gathered_parameters[neighbor.id] = []
 
+    def train_ml_warmup(self):
+        parameters = train_autoencoder_warmup(self.preprocessed_data, 1)
+        self.gathered_parameters[self.id] = parameters
+        self.send_parameters(parameters)
+
     def train_ml(self):
-        parameters = train_autoencoder(self.data, 1)
+        own_parameter = self.gathered_parameters[self.id]
+        parameters = train_autoencoder(self.preprocessed_data, own_parameter, 1)
         self.gathered_parameters[self.id] = parameters
         self.send_parameters(parameters)
 
@@ -52,7 +59,14 @@ class Node:
         all_weights = [self.gathered_parameters[src][0] for src in sources]  
         all_biases = [self.gathered_parameters[src][1] for src in sources]  
 
+        # print([len(all_weights[i]) for i in range(num_sources)])
+
+
         num_layers = len(all_weights[0])
+
+        # for layer in range(num_layers):
+        #     weights_list = [all_weights[i][layer] for i in range(num_sources)]
+        #     print(f"Layer {layer} weights shapes: {[w.shape for w in weights_list]}")
 
         avg_weights = [np.mean([all_weights[i][layer] for i in range(num_sources)], axis=0) for layer in range(num_layers)]
         avg_biases = [np.mean([all_biases[i][layer] for i in range(num_sources)], axis=0) for layer in range(num_layers)]

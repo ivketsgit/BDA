@@ -41,6 +41,18 @@ class Topology:
             for neighbor_id in neighbor_ids:
                 node.add_Neighbor(self.nodes[neighbor_id])
     
+    def train_mls_warmup(self):
+        for node in self.nodes:
+            node.train_ml_warmup()
+    
+    
+    def train_mls(self):
+        for node in self.nodes:
+            node.train_ml()
+
+    def update_parameters(self):
+        for node in self.nodes:
+            node.updated_own_parameters()
 
 def generate_list(n, x, y):
     result = []
