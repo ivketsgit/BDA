@@ -41,7 +41,7 @@ class Node:
             self.gathered_parameters[neighbor.id] = []
 
     def train_ml(self):
-        parameters = train_autoencoder(self.data)
+        parameters = train_autoencoder(self.data, 1)
         self.gathered_parameters[self.id] = parameters
         self.send_parameters(parameters)
 

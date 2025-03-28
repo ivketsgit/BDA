@@ -7,7 +7,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.impute import SimpleImputer
 
 
-def train_autoencoder(df):
+def train_autoencoder(df, max_iter):
     # Identify feature types
     categorical_cols = ['Name', 'Gender', 'Blood Type', 'Medical Condition', 'Doctor', 'Hospital', 'Insurance Provider', 'Admission Type', 'Medication', 'Test Results']
     numerical_cols = ['Age', 'Billing Amount', 'Room Number']
@@ -41,7 +41,7 @@ def train_autoencoder(df):
     autoencoder = MLPRegressor(hidden_layer_sizes=(10, 6, 10),  # Encoder: N → 10 → 6 → 10 → N
                             activation='relu',
                             solver='adam',
-                            max_iter=500,
+                            max_iter=max_iter,
                             random_state=42)
 
     # Train autoencoder (Reconstruction Task)
