@@ -23,25 +23,30 @@ if __name__ == "__main__":
     # for node in topology.nodes:
     #     print(node)
 
-topology = Topology(amount_of_nodes, list_with_file_names)
-topology.make_RING_STRUCTURE()
-
-print("test ring")
-for node in topology.nodes:
-    print(node)
-    # Make the Ring Structure
-    topology = Topology(amount_of_nodes, list_with_file_names)
-    topology.make_RING_STRUCTURE()
-    # topology.visualize_network()
-    topology.visualize_flow_path([0,1,2,3])
-    print("test ring")
-    for node in topology.nodes:
-        print(node)
-
-    # Make the Random Structure
     # topology = Topology(amount_of_nodes, list_with_file_names)
-    # topology.make_RANDOM_STRUCTURE(2)
-    # topology.visualize_network()
-    # print("test random")
+    # topology.make_RING_STRUCTURE()
+
+    # print("test ring")
     # for node in topology.nodes:
     #     print(node)
+
+
+    # Make the cluster Structure
+    amount_of_nodes = 11
+    list_with_file_names = get_split_files("healthcare_dataset.csv", amount_of_nodes, output_dir="data_for_nodes")
+    topology = Topology(amount_of_nodes, list_with_file_names)
+    topology.make_CLUSTER_STRUCTURE([5,3],2)
+    # topology.visualize_network()
+
+    topology.visualize_flow_path([0,1,2,3])
+    # print("test ring")
+    # for node in topology.nodes:
+    #     print(node)
+
+        # Make the Random Structure
+        # topology = Topology(amount_of_nodes, list_with_file_names)
+        # topology.make_RANDOM_STRUCTURE(2)
+        # topology.visualize_network()
+        # print("test random")
+        # for node in topology.nodes:
+        #     print(node)
