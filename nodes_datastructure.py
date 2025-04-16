@@ -8,7 +8,7 @@ class Node:
         self.id = id
         self.neighbors = []
         self.data = pd.read_csv(datafile)
-        self.preprocessed_data = preprocessor_data(pd.read_csv(datafile))
+        self.X_train,self.X_test,self.y_train,self.y_test = preprocessor_data(pd.read_csv(datafile))
         self.gossip_probability = gossip_probability # float 0 <= <= 1.0
         self.gathered_parameters = {}
     
@@ -27,7 +27,7 @@ class Node:
             return
         
         for neighbor in self.neighbors:
-            random_number = random.random()
+            random_number = random.uniform()
             if random_number <= self.gossip_probability:
                 neighbor.receive_data(data, self.id)
 
@@ -42,13 +42,13 @@ class Node:
             self.gathered_parameters[neighbor.id] = []
 
     def train_ml_warmup(self):
-        parameters = train_autoencoder_warmup(self.preprocessed_data, 1)
+        parameters = train_autoencoder_warmup(self.X_train,self.X_test,self.y_train,self.y_test,max_iter=1)
         self.gathered_parameters[self.id] = parameters
         self.send_parameters(parameters)
 
     def train_ml(self):
         own_parameter = self.gathered_parameters[self.id]
-        parameters = train_autoencoder(self.preprocessed_data, own_parameter, 1)
+        parameters = train_autoencoder(self.X_train,self.X_test,self.y_train,self.y_test,own_parameter,max_iter=1)
         self.gathered_parameters[self.id] = parameters
         self.send_parameters(parameters)
 
