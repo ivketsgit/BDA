@@ -4,13 +4,14 @@ import pandas as pd
 from ml_model import train_model, train_model_warmup, preprocessor_data
 
 class Node:
-    def __init__(self, id, datafile, gossip_probability=None):
+    def __init__(self, id, datafile, shape, gossip_probability=None):
         self.id = id
         self.neighbors = []
         self.data = pd.read_csv(datafile)
         self.X_train,self.X_test,self.y_train,self.y_test = preprocessor_data(pd.read_csv(datafile))
         self.gossip_probability = gossip_probability # float 0 <= <= 1.0
         self.gathered_parameters = {}
+        self.shape = shape
     
     def __repr__(self):
         neighbor_ids = [neighbor.id for neighbor in self.neighbors]
