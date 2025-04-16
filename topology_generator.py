@@ -69,7 +69,7 @@ class Topology:
         plt.title(f"Network Visualization: {structure_type}")
         plt.show()
 
-    def visualize_flow(self, start_node_id, end_node_id):
+    def visualize_flow_path(self, path):
         G = nx.DiGraph()
         for node in self.nodes:
             G.add_node(node.id)
@@ -77,49 +77,85 @@ class Topology:
                 G.add_edge(node.id, neighbor.id)
 
         pos = nx.spring_layout(G)  # Layout for better visualization
+        edges_in_path = []
+        for i in range(len(path) - 1):
+            edges_in_path.append((path[i], path[i+1]))
 
         # Create the animation
         fig, ax = plt.subplots(figsize=(8, 8))
 
-        # Get the position of the start and end nodes
-        if start_node_id not in pos or end_node_id not in pos:
-            print("Error: Start or end node not found in the graph.")
-            return
-
-        start_pos = pos[start_node_id]
-        end_pos = pos[end_node_id]
-
-        # Create a visual representation of the data package (e.g., a red circle)
-        data_package, = ax.plot([], [], 'ro', markersize=10)
-
         def update(frame):
             ax.clear()
+            edge_colors = ['gray'] * len(G.edges())
+            edge_widths = [1] * len(G.edges())
+            node_colors = ['lightblue'] * len(G.nodes())
+            nodes_list = list(G.nodes())
+            edges_list = list(G.edges())
 
-            # Draw the static graph
+            num_path_nodes = len(path)
+            num_path_edges = len(edges_in_path)
+            total_steps = 2 * num_path_edges + 1 if num_path_edges > 0 else num_path_nodes
+
+            if not path:
+                ax.set_title("Flow Path Visualization: Empty Path")
+                nx.draw(G, pos, with_labels=True, node_color=node_colors, edge_color=edge_colors,
+                        width=edge_widths, node_size=500, font_size=10, ax=ax, connectionstyle='arc3,rad=0.1')
+                return
+
+            current_step = frame % total_steps
+
+            # Highlight nodes
+            if current_step < total_steps and current_step % 2 == 0:
+                node_index_in_path = current_step // 2
+                if node_index_in_path < num_path_nodes:
+                    node_id_to_highlight = path[node_index_in_path]
+                    if node_id_to_highlight in nodes_list:
+                        node_index_in_graph = nodes_list.index(node_id_to_highlight)
+                        node_colors[node_index_in_graph] = 'orange'
+                        ax.set_title(f"Flow Path Visualization: Highlighting Node {node_id_to_highlight}")
+
+            # Highlight edges
+            elif current_step > 0 and current_step < total_steps and current_step % 2 != 0:
+                edge_index_in_path = (current_step - 1) // 2
+                if edge_index_in_path < num_path_edges:
+                    edge_to_highlight = edges_in_path[edge_index_in_path]
+                    if edge_to_highlight in edges_list:
+                        edge_index_in_graph = edges_list.index(edge_to_highlight)
+                        edge_colors[edge_index_in_graph] = 'red'
+                        edge_widths[edge_index_in_graph] = 3  # Make the edge thicker
+                        ax.set_title(f"Flow Path Visualization: Highlighting Edge {edge_to_highlight}")
+                    elif (edge_to_highlight[1], edge_to_highlight[0]) in edges_list and isinstance(G, nx.Graph):
+                        edge_index_in_graph = edges_list.index((edge_to_highlight[1], edge_to_highlight[0]))
+                        edge_colors[edge_index_in_graph] = 'red'
+                        edge_widths[edge_index_in_graph] = 3
+                        ax.set_title(f"Flow Path Visualization: Highlighting Edge {edge_to_highlight[1], edge_to_highlight[0]}")
+                    elif isinstance(G, nx.DiGraph) and edge_to_highlight not in edges_list and (edge_to_highlight[1], edge_to_highlight[0]) not in edges_list:
+                        print(f"Warning: Edge {edge_to_highlight} not found in the graph.")
+                        ax.set_title(f"Flow Path Visualization: Edge Not Found")
+                else:
+                    ax.set_title(f"Flow Path Visualization: Ready")
+
+            # Color the final node green
+            if path and current_step == total_steps -1:
+                final_node_id = path[-1]
+                if final_node_id in nodes_list:
+                    final_node_index = nodes_list.index(final_node_id)
+                    node_colors[final_node_index] = 'green'
+                    ax.set_title(f"Flow Path Visualization: Package Received at Node {final_node_id}")
+
+
             nx.draw(
-                G, pos, with_labels=True, node_color='lightblue', edge_color='gray',
-                node_size=500, font_size=10, ax=ax
+                G, pos, with_labels=True, node_color=node_colors, edge_color=edge_colors,
+                width=edge_widths, node_size=500, font_size=10, ax=ax, connectionstyle='arc3,rad=0.1'
             )
 
-            # Calculate the position of the data package based on the frame
-            num_frames = 20  # Adjust for speed and smoothness
-            if frame < num_frames:
-                fraction = frame / (num_frames - 1)
-                x = start_pos[0] + fraction * (end_pos[0] - start_pos[0])
-                y = start_pos[1] + fraction * (end_pos[1] - start_pos[1])
-                data_package.set_data([x], [y])
-            elif frame == num_frames:
-                data_package.set_data([end_pos[0]], [end_pos[1]]) # Ensure it reaches the end node
-
-            ax.set_title(f"Flow Visualization: {start_node_id} -> {end_node_id}")
-            return data_package,
-
-        # Determine the number of frames for the animation
-        num_frames = 21 # One extra frame to stay at the end node
-
-        ani = animation.FuncAnimation(fig, update, frames=num_frames, interval=50, repeat=False) # Adjust interval for speed
+        num_path_nodes = len(path)
+        num_path_edges = len(edges_in_path)
+        num_frames = 2 * num_path_edges + 1 if num_path_edges > 0 else num_path_nodes
+        ani = animation.FuncAnimation(fig, update, frames=num_frames, interval=1000, repeat=True)
         plt.show()
-        
+
+
 def generate_list(n, x, y):
     result = []
     while len(result) < n:

@@ -29,7 +29,6 @@ def preprocessor_data(df):
     X = preprocessor.fit_transform(df)
     
     # Train/Test Split
-    
     print(X.shape)
 
     train_size = int(0.8 * X.shape[0])  # 80% training data
