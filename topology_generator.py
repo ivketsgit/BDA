@@ -86,13 +86,9 @@ class Topology:
                 for node_neighbor in selected_random_part:
                     node.add_Neighbor(node_neighbor)
         
-
-
-
-        
-    
     def train_mls_warmup(self):
         for node in self.nodes:
+            print(f"Start training warmup for node {node.id}")
             node.train_ml_warmup()
     
     def train_mls(self):
