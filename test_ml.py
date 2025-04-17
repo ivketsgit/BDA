@@ -43,3 +43,4 @@ if __name__ == "__main__":
     topology.update_parameters()
     print("################# ITERATION 10 #################")
     topology.train_mls()
+
