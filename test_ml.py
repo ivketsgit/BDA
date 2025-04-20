@@ -1,3 +1,4 @@
+import matplotlib.pyplot as plt
 from topology_generator import Topology
 from nodes_datastructure import Node
 from parce_dataset import get_split_files
@@ -6,12 +7,14 @@ def run_algorithm(topology,max_iter = 10):
     # Warmup Training
     topology.train_mls_warmup()
     topology.update_parameters()
+    scores = []
     print("Start Training")
     for it in range(max_iter):
         print(f"################# ITERATION {it} #################")
         topology.train_mls()
         topology.update_parameters()
-    return topology
+        scores.append(topology.get_avg_score())
+    return scores
 
 if __name__ == "__main__":
     amount_of_nodes = 10
@@ -30,7 +33,9 @@ if __name__ == "__main__":
         print("Making fully connected network")
         topology.make_FULLY_CONNECTED_NETWORK()
         # Run the algorithm
-        run_algorithm(topology,10)
+        scores = run_algorithm(topology,10)
+        plt.plot(range(10),scores)
+        plt.show()
     
     if Star:
         # Make the topology
@@ -38,7 +43,9 @@ if __name__ == "__main__":
         print("Making fully connected network")
         topology.make_STAR_STRUCTURE()
         # Run the algorithm
-        run_algorithm(topology,10)
+        scores = run_algorithm(topology,10)
+        plt.plot(10,scores)
+        plt.show()
     
     if Ring:
         # Make the topology
@@ -46,7 +53,9 @@ if __name__ == "__main__":
         print("Making fully connected network")
         topology.make_RING_STRUCTURE()
         # Run the algorithm
-        run_algorithm(topology,10)
+        scores = run_algorithm(topology,10)
+        plt.plot(10,scores)
+        plt.show()
     
     if Random:
         # Make the topology
@@ -54,7 +63,9 @@ if __name__ == "__main__":
         print("Making fully connected network")
         topology.make_RANDOM_STRUCTURE()
         # Run the algorithm
-        run_algorithm(topology,10)
+        scores = run_algorithm(topology,10)
+        plt.plot(10,scores)
+        plt.show()
     
     if Cluster:
         # Make the topology
@@ -62,4 +73,6 @@ if __name__ == "__main__":
         print("Making fully connected network")
         topology.make_CLUSTER_STRUCTURE()
         # Run the algorithm
-        run_algorithm(topology,10)
+        scores = run_algorithm(topology,10)
+        plt.plot(10,scores)
+        plt.show()

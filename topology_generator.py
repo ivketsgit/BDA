@@ -1,4 +1,5 @@
 import random
+import numpy as np
 from nodes_datastructure import Node
 import networkx as nx
 import matplotlib.pyplot as plt
@@ -99,6 +100,10 @@ class Topology:
         for node in self.nodes:
             node.updated_own_parameters()
 
+    def get_avg_score(self):
+        scores = [node.score for node in self.nodes]
+        return np.average(scores)
+    
     def visualize_network(self, structure_type="FULLY_CONNECTED", filename = ''):
         G = nx.Graph()
         for node in self.nodes:

@@ -12,6 +12,7 @@ class Node:
         self.gossip_probability = gossip_probability # float 0 <= <= 1.0
         self.gathered_parameters = {}
         self.shape = shape
+        self.score = 0
     
     def __repr__(self):
         neighbor_ids = [neighbor.id for neighbor in self.neighbors]
@@ -44,7 +45,8 @@ class Node:
 
     def train_ml_warmup(self):
         print(f"Training Warmup in node {self.id}")
-        parameters = train_model_warmup(self.X_train,self.X_test,self.y_train,self.y_test,max_iter=1)
+        parameters, score = train_model_warmup(self.X_train,self.X_test,self.y_train,self.y_test,max_iter=1)
+        self.score = score
         self.gathered_parameters[self.id] = parameters
         # Gathered Parameters are being stored correctly
         self.send_parameters(parameters)
@@ -55,7 +57,8 @@ class Node:
         old_weights,old_bias = own_parameter
         print(f"Node : {self.id}")
         # print(f"\n Weights before training: {old_weights}")
-        parameters = train_model(self.X_train,self.X_test,self.y_train,self.y_test,own_parameter,max_iter=1)
+        parameters, score = train_model(self.X_train,self.X_test,self.y_train,self.y_test,own_parameter,max_iter=1)
+        self.score = score
         new_weights,new_bias = parameters
         
         # print(f"\n Weights after training: {new_weights}")

@@ -23,7 +23,6 @@ def preprocessor_data(df):
     # Randomly sample to simulate limited data for underfitting
     df = df.sample(n=100, random_state=42)
 
-    print(df.columns)
     # Separate inputs and target
     X = df.iloc[:, :-1]
     y = df.iloc[:, -1]
@@ -57,7 +56,7 @@ def train_model_warmup(X_train,X_test,y_train,y_test, max_iter):
     score = sklearn.metrics.accuracy_score(y_test,y_pred)
     # Print the confidence score
     print(f" Accuracy Score: {score}")
-    return [model.coef_, model.intercept_]
+    return [model.coef_, model.intercept_], score
 
 def train_model(X_train,X_test,y_train,y_test, parameters, max_iter):
     warnings.simplefilter("ignore", ConvergenceWarning)
@@ -69,4 +68,4 @@ def train_model(X_train,X_test,y_train,y_test, parameters, max_iter):
     score = sklearn.metrics.accuracy_score(y_test,y_pred)
     # Print the confidence score
     print(f" Accuracy Score: {score}")
-    return [new_model.coef_, new_model.intercept_]
+    return [new_model.coef_, new_model.intercept_], score
