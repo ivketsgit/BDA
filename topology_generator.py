@@ -99,7 +99,7 @@ class Topology:
         for node in self.nodes:
             node.updated_own_parameters()
 
-    def visualize_network(self, structure_type="FULLY_CONNECTED"):
+    def visualize_network(self, structure_type="FULLY_CONNECTED", filename = ''):
         G = nx.Graph()
         for node in self.nodes:
             G.add_node(node.id)
@@ -110,9 +110,10 @@ class Topology:
         pos = nx.spring_layout(G)  # Layout for better visualization
         nx.draw(G, pos, with_labels=True, node_color='lightblue', edge_color='gray', node_size=500, font_size=10)
         plt.title(f"Network Visualization: {structure_type}")
+        plt.savefig(filename)
         plt.show()
 
-    def visualize_flow_path(self, path):
+    def visualize_information_flow(self, start_node_id, filepath = ''):
         G = nx.DiGraph()
         for node in self.nodes:
             G.add_node(node.id)
@@ -120,9 +121,31 @@ class Topology:
                 G.add_edge(node.id, neighbor.id)
 
         pos = nx.spring_layout(G)  # Layout for better visualization
-        edges_in_path = []
-        for i in range(len(path) - 1):
-            edges_in_path.append((path[i], path[i+1]))
+        visited = set()
+        flow_steps = []
+
+        def bfs(start_id):
+            queue = [start_id]
+            visited.add(start_id)
+            flow_steps.append(([], [start_id]))  # Initial step: highlight starting node
+            while queue:
+                current_level = queue[:]
+                queue = []
+                current_edges = []
+                current_nodes = []
+                for node_id in current_level:
+                    for neighbor in self.nodes[node_id].neighbors:
+                        if neighbor.id not in visited:
+                            visited.add(neighbor.id)
+                            queue.append(neighbor.id)
+                            current_edges.append((node_id, neighbor.id))
+                            current_nodes.append(neighbor.id)
+                if current_edges:
+                    flow_steps.append((current_edges, []))  # Highlight edges
+                if current_nodes:
+                    flow_steps.append(([], current_nodes))  # Highlight nodes
+
+        bfs(start_node_id)
 
         # Create the animation
         fig, ax = plt.subplots(figsize=(8, 8))
@@ -134,90 +157,36 @@ class Topology:
             node_colors = ['lightblue'] * len(G.nodes())
             nodes_list = list(G.nodes())
             edges_list = list(G.edges())
-            node_shapes = [node.shape for node in self.nodes]
 
-            num_path_nodes = len(path)
-            num_path_edges = len(edges_in_path)
-            total_steps = 2 * num_path_edges + 1 if num_path_edges > 0 else num_path_nodes
+            if frame < len(flow_steps):
+                edges_to_highlight, nodes_to_highlight = flow_steps[frame]
 
-            if not path:
-                ax.set_title("Flow Path Visualization: Empty Path")
-                nx.draw(G, pos, with_labels=True, node_color=node_colors, edge_color=edge_colors,
-                        width=edge_widths, node_size=500, font_size=10, ax=ax, connectionstyle='arc3,rad=0.1')
-                return
-
-            current_step = frame % total_steps
-
-            # Highlight nodes
-            if current_step < total_steps and current_step % 2 == 0:
-                node_index_in_path = current_step // 2
-                if node_index_in_path < num_path_nodes:
-                    node_id_to_highlight = path[node_index_in_path]
-                    if node_id_to_highlight in nodes_list:
-                        node_index_in_graph = nodes_list.index(node_id_to_highlight)
-                        node_colors[node_index_in_graph] = 'orange'
-                        ax.set_title(f"Flow Path Visualization: Highlighting Node {node_id_to_highlight}")
-
-            # Highlight edges
-            elif current_step > 0 and current_step < total_steps and current_step % 2 != 0:
-                edge_index_in_path = (current_step - 1) // 2
-                if edge_index_in_path < num_path_edges:
-                    edge_to_highlight = edges_in_path[edge_index_in_path]
+                # Highlight edges
+                for edge_to_highlight in edges_to_highlight:
                     if edge_to_highlight in edges_list:
                         edge_index_in_graph = edges_list.index(edge_to_highlight)
                         edge_colors[edge_index_in_graph] = 'red'
-                        edge_widths[edge_index_in_graph] = 3  # Make the edge thicker
-                        ax.set_title(f"Flow Path Visualization: Highlighting Edge {edge_to_highlight}")
-                    elif (edge_to_highlight[1], edge_to_highlight[0]) in edges_list and isinstance(G, nx.Graph):
-                        edge_index_in_graph = edges_list.index((edge_to_highlight[1], edge_to_highlight[0]))
-                        edge_colors[edge_index_in_graph] = 'red'
                         edge_widths[edge_index_in_graph] = 3
-                        ax.set_title(f"Flow Path Visualization: Highlighting Edge {edge_to_highlight[1], edge_to_highlight[0]}")
-                    elif isinstance(G, nx.DiGraph) and edge_to_highlight not in edges_list and (edge_to_highlight[1], edge_to_highlight[0]) not in edges_list:
-                        print(f"Warning: Edge {edge_to_highlight} not found in the graph.")
-                        ax.set_title(f"Flow Path Visualization: Edge Not Found")
-                else:
-                    ax.set_title(f"Flow Path Visualization: Ready")
 
-            # Color the final node green
-            if path and current_step == total_steps -1:
-                final_node_id = path[-1]
-                if final_node_id in nodes_list:
-                    final_node_index = nodes_list.index(final_node_id)
-                    node_colors[final_node_index] = 'green'
-                    ax.set_title(f"Flow Path Visualization: Package Received at Node {final_node_id}")
+                # Highlight nodes
+                for node_id_to_highlight in nodes_to_highlight:
+                    if node_id_to_highlight in nodes_list:
+                        node_index_in_graph = nodes_list.index(node_id_to_highlight)
+                        node_colors[node_index_in_graph] = 'orange'
 
+            # Highlight the starting node
+            if start_node_id in nodes_list:
+                start_node_index = nodes_list.index(start_node_id)
+                node_colors[start_node_index] = 'green'
 
-            # nx.draw(
-            #     G, pos, with_labels=True, node_color=node_colors, node_shape=node_shapes, edge_color=edge_colors,
-            #     width=edge_widths, node_size=500, font_size=10, ax=ax, connectionstyle='arc3,rad=0.1'
-            # )
-            shape_groups = defaultdict(list)
-            for node, shape in zip(G.nodes(), node_shapes):
-                shape_groups[shape].append(node)
+            nx.draw(
+                G, pos, with_labels=True, node_color=node_colors, edge_color=edge_colors,
+                width=edge_widths, node_size=500, font_size=10, ax=ax, connectionstyle='arc3,rad=0.1'
+            )
+            # ax.set_title(f"Information Flow: Frame {frame + 1}/{len(flow_steps)}")
 
-            shape_groups = dict(shape_groups)
-
-            for shape, nodes in shape_groups.items():
-                nx.draw_networkx_nodes(
-                    G,
-                    pos,
-                    nodelist=nodes,
-                    node_color=[node_colors[list(G.nodes()).index(n)] for n in nodes],
-                    node_shape=shape,
-                    node_size=500,
-                    ax=ax
-                )
-
-            # Draw edges and labels
-            nx.draw_networkx_edges(G, pos, ax=ax, edge_color=edge_colors, width=edge_widths, connectionstyle='arc3,rad=0.1')
-            nx.draw_networkx_labels(G, pos, ax=ax, font_size=10)
-
-
-        num_path_nodes = len(path)
-        num_path_edges = len(edges_in_path)
-        num_frames = 2 * num_path_edges + 1 if num_path_edges > 0 else num_path_nodes
-        ani = animation.FuncAnimation(fig, update, frames=num_frames, interval=1000, repeat=True)
+        ani = animation.FuncAnimation(fig, update, frames=len(flow_steps), interval=1000, repeat=True)
+        animation.Animation.save(ani,filepath)
         plt.show()
 
 

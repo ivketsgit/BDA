@@ -8,7 +8,7 @@ class Node:
         self.id = id
         self.neighbors = []
         self.data = pd.read_csv(datafile)
-        #self.X_train,self.X_test,self.y_train,self.y_test = preprocessor_data(pd.read_csv(datafile))
+        self.X_train,self.X_test,self.y_train,self.y_test = preprocessor_data(pd.read_csv(datafile))
         self.gossip_probability = gossip_probability # float 0 <= <= 1.0
         self.gathered_parameters = {}
         self.shape = shape

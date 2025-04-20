@@ -23,6 +23,7 @@ def preprocessor_data(df):
     # Randomly sample to simulate limited data for underfitting
     df = df.sample(n=100, random_state=42)
 
+    print(df.columns)
     # Separate inputs and target
     X = df.iloc[:, :-1]
     y = df.iloc[:, -1]
