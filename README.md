@@ -5,12 +5,12 @@ Before running the files, make sure to install the required Python packages. The
 pip install -r requirements.txt
 ```
 
-Run this file to evaluate the performance of different machine learning models based on the network structures
+Run this file to evaluate the performance of different machine learning models based on the network structures.
 ```bash
 python test_ml.py
 ```
 
-Run this file to explore different message-passing topologies and understand how messages are passed between components.
+Run this file to explore different message-passing topologies and understand how messages are passed between nodes.
 ```bash
 python test_topology.py
 ```
